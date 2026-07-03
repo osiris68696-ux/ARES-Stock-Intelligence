@@ -653,7 +653,7 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   #rightResult            { order: 5; }   /* 基本 / 技術 / 籌碼 / 資料來源 + 結論 */
   #bottomResult           { order: 6; }   /* （目前為空）*/
   .mobile-section-divider { order: 7; }   /* 「延伸資訊」分隔（僅查詢後顯示）*/
-  .aux-tools              { order: 8; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; margin-top: 10px; }   /* 輔助工具（黃金現價 + 新聞搜尋，2 欄）*/
+  .aux-tools              { order: 8; width: 100%; max-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 6px; }   /* 輔助工具（黃金現價 + 新聞搜尋，2 欄；minmax(0,1fr) 防溢出）*/
   .riskcard               { order: 9; }
   .bottom-panel  { display: contents; }   /* 讓 #bottomResult 進入單欄流並可排序 */
   /* 查詢前：空的結果容器不佔位（避免 flex gap 在股市快查與輔助工具之間形成大空白）*/
@@ -691,13 +691,13 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 輔助工具：兩張『同級』工具卡（同寬同高、置中、icon + 標題 + 副標）；整卡可點 */
   .aux-tools .aux-title { display: block; grid-column: 1 / -1; margin: 0; font-size: 1.04rem; color: #eaf6ff; }
   .aux-tools .aux-title::before { content: ""; display: inline-block; width: 4px; height: 16px; margin-right: 9px; vertical-align: -2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-  .aux-tools .card { width: auto; max-width: none; margin: 0; min-width: 0; min-height: 150px; padding: 16px 12px;
+  .aux-tools .card { width: auto; max-width: 100%; margin: 0; min-width: 0; min-height: 140px; padding: 16px 12px; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; cursor: pointer; }
-  /* 黃金現價工具卡：標題 + 價格(不過大) + 副標，整卡可點；手機不顯示按鈕與金條裝飾 */
+  /* 黃金現價工具卡：標題 + 價格(≤28px、不過大) + 副標，整卡可點；手機不顯示按鈕與金條裝飾 */
   .goldmini h2 { font-size: .96rem; margin: 0; }
   .goldmini h2::before { display: none; }
-  .goldmini #goldMiniBody { margin: 0; }
-  .goldmini .gm-price { font-size: clamp(22px, 7.2vw, 30px); line-height: 1.1; }
+  .goldmini #goldMiniBody { margin: 0; max-width: 100%; }
+  .goldmini .gm-price { font-size: clamp(20px, 6.6vw, 28px); line-height: 1.1; white-space: nowrap; }
   .goldmini .gm-sub { font-size: .72rem; }
   .goldmini .gold-visual { display: none !important; }
   .goldmini > button { display: none; }
@@ -709,13 +709,31 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
 
 /* ===== 手機 ≤720：safe-area / 股市快查 segmented / 我的持股空狀態 / 黃金壓縮 ===== */
 @media (max-width: 720px) {
+  /* 防爆版：全域 box-sizing + 禁止水平溢出（工具卡不再被切到 / 無水平捲軸）*/
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { min-height: 100%; width: 100%; max-width: 100%; overflow-x: hidden; }
+  .shell, .dashboard-shell, .left-panel, .center-panel, .right-panel,
+  .card, .panel, .section, .aux-tools, .goldmini, .riskcard, .news-card { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
   /* iPhone Safari 底部工具列：不在 body/main/shell/dashboard-shell 多層加 padding；只用單一 spacer（置於 footer 之後）*/
-  html, body { min-height: 100%; }
   body, main, .shell, .dashboard-shell { padding-bottom: 0 !important; }
-  .mobile-bottom-spacer { display: block; width: 100%; height: calc(84px + env(safe-area-inset-bottom)); }
-  /* 首頁要短：頂部大標題框與 appbar 重複，手機隱藏（標題改由 appbar 呈現），讓第一屏直接看到持股 + 快查 */
-  .top-title { display: none; }
-  .card, .panel, .section, .goldmini, .riskcard, .news-card { width: 100%; max-width: 100%; box-sizing: border-box; }
+  .mobile-bottom-spacer { display: block; width: 100%; height: calc(72px + env(safe-area-inset-bottom)); }
+  footer { margin-top: 24px !important; padding: 18px 16px !important; }
+
+  /* ===== 手機專用科技品牌標題區（縮小版 brand hero；重用 .top-title，高度約 120~150px、不吃第一屏）===== */
+  .top-title { display: block; position: relative; margin: 6px 4px 16px; padding: 16px 14px 14px; text-align: center;
+    border-top: 1px solid rgba(0, 220, 255, .35); border-bottom: 1px solid rgba(0, 220, 255, .35);
+    background: linear-gradient(90deg, transparent, rgba(0, 220, 255, .10), transparent); }
+  .top-title::before, .top-title::after { content: ""; position: absolute; top: 50%; width: 16%; height: 1px; }
+  .top-title::before { left: 0; background: linear-gradient(90deg, rgba(0, 220, 255, .8), transparent); }
+  .top-title::after { right: 0; background: linear-gradient(90deg, transparent, rgba(0, 220, 255, .8)); }
+  .top-title .titlebox { display: block; gap: 0; }
+  .top-title .tb-line { display: none; }
+  .top-title .tb-mid { display: block; flex: none; padding: 0; background: none; border: none; box-shadow: none; -webkit-clip-path: none; clip-path: none; }
+  .top-title .tb-mid h1 { font-size: clamp(22px, 7.2vw, 28px); font-weight: 900; letter-spacing: .03em; line-height: 1.15;
+    background: none; -webkit-text-fill-color: #eaf8ff; color: #eaf8ff;
+    text-shadow: 0 0 12px rgba(0, 200, 255, .55), 0 0 24px rgba(0, 120, 255, .35); }
+  .top-title .tb-sub { margin-top: 6px; font-size: 11px; letter-spacing: .3em; color: #55e7ff; }
+  .top-title .tagline { margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: rgba(220, 240, 255, .78); }
 
   /* 股市快查（方案 A）：手機改 segmented chips（台股/美股/ETF）+ 單一輸入，桌機兩組輸入隱藏 */
   .stock-search-grid { display: none; }
