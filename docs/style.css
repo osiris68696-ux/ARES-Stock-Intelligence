@@ -781,6 +781,70 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .modal-dialog { max-width: 100%; }
 }
 
+/* ===================== 手機版足球戰術板主題（僅 ≤720；桌機 :root 與版型完全不受影響）===================== */
+@media (max-width: 720px) {
+  /* 手機專用色票：把 cyber 藍 remap 成足球綠（桌機 :root 不變、少量保留綠中偏亮）*/
+  :root {
+    --bg0: #020807; --bg1: #061a13; --bg2: #04140f;
+    --panel-a: rgba(6, 34, 25, .92); --panel-b: rgba(3, 18, 13, .94);
+    --line: rgba(210, 255, 230, .26); --line2: rgba(210, 255, 230, .5);
+    --cyan: #35ff8a; --glow: 0 0 22px rgba(53, 255, 138, .14);
+    --fg: #e9fff4; --muted: #8fc7ad; --gold: #ffd35a;
+    --mobile-green: #35ff8a; --mobile-green-soft: rgba(53, 255, 138, .22); --mobile-line: rgba(210, 255, 230, .72);
+  }
+  /* 球場背景：草地深綠漸層 + 白色球場格線 + 中圈；移除桌機 cyan 疊層 */
+  body {
+    background:
+      radial-gradient(circle at 50% 40%, transparent 66px, rgba(210, 255, 230, .10) 67px, transparent 69px),
+      radial-gradient(circle at 50% 13%, rgba(53, 255, 138, .12), transparent 30%),
+      linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255, 255, 255, .04) 1px, transparent 1px),
+      linear-gradient(180deg, #061a13 0%, #020807 100%);
+    background-size: auto, auto, 72px 72px, 72px 72px, auto;
+    background-attachment: fixed;
+  }
+  body::before, body::after { display: none !important; }
+
+  /* 卡片 / 面板：戰術板（白綠細線 + 綠光）*/
+  .card, .panel { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(210, 255, 230, .05), var(--glow); }
+  .card h2::before, .panel h2::before { background: var(--mobile-green); box-shadow: 0 0 10px var(--mobile-green); }
+
+  /* 足球副標 badge（先發陣容 / 戰術快查 / 替補席）— 純 CSS，不動 DOM */
+  #myholdings > h2::after, #query > h2::after, .aux-tools .aux-title::after {
+    display: inline-block; margin-left: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
+    color: #04140f; background: var(--mobile-green); border-radius: 999px; vertical-align: 2px; box-shadow: 0 0 10px rgba(53, 255, 138, .4); }
+  #myholdings > h2::after { content: "先發陣容"; }
+  #query > h2::after { content: "戰術快查"; }
+  .aux-tools .aux-title::after { content: "替補席"; }
+
+  /* 按鈕：戰術切換（綠描邊，取代亮藍）*/
+  button { border-color: rgba(53, 255, 138, .5); color: #eafff2; background: rgba(6, 34, 25, .7); box-shadow: inset 0 0 16px rgba(53, 255, 138, .06); }
+  button:hover { background: rgba(53, 255, 138, .12); border-color: rgba(53, 255, 138, .85); box-shadow: 0 0 14px rgba(53, 255, 138, .25); }
+  button.danger { color: #ff9a86; border-color: rgba(255, 120, 90, .6); background: rgba(30, 12, 8, .5); }
+  input:focus, select:focus { border-color: var(--mobile-green); box-shadow: 0 0 0 1px var(--mobile-green), 0 0 16px rgba(53, 255, 138, .25); }
+
+  /* 股市快查：戰術選擇（active 用螢光綠，不再用 cyan）+ 開始分析主按鈕 */
+  .mobile-search .seg-tab { color: #cfeede; border-color: rgba(210, 255, 230, .28); background: rgba(6, 34, 25, .6); }
+  .mobile-search .seg-tab.is-active { color: #04140f; background: linear-gradient(180deg, #57ffa0, #1fd873); border-color: rgba(53, 255, 138, .85); box-shadow: 0 0 16px rgba(53, 255, 138, .4); }
+  .mobile-search #m-go { color: #04140f; font-weight: 800; background: linear-gradient(180deg, #57ffa0, #1fd873); border: 1px solid rgba(53, 255, 138, .85); box-shadow: 0 0 18px rgba(53, 255, 138, .3); }
+
+  /* 品牌標題：球場戰術板（綠 + ⚽）*/
+  .top-title { border-top-color: rgba(210, 255, 230, .45); border-bottom-color: rgba(210, 255, 230, .45);
+    background: linear-gradient(90deg, transparent, rgba(53, 255, 138, .12), transparent); }
+  .top-title::before { background: linear-gradient(90deg, rgba(210, 255, 230, .8), transparent); }
+  .top-title::after { background: linear-gradient(90deg, transparent, rgba(210, 255, 230, .8)); }
+  .top-title .tb-mid h1 { -webkit-text-fill-color: #eafff2; color: #eafff2; text-shadow: 0 0 12px rgba(53, 255, 138, .55), 0 0 24px rgba(30, 180, 120, .4); }
+  .top-title .tb-mid h1::before { content: "⚽ "; }
+  .top-title .tb-sub { color: #57ffa0; }
+
+  /* 輔助工具：黃金保留金色價格 */
+  .goldmini .gm-price { color: var(--gold); text-shadow: 0 0 12px rgba(255, 200, 80, .4); }
+
+  /* 風險提示：VAR / 裁判提醒（黃牌）— 維持 details 收合 */
+  .riskcard { border-left: 3px solid #ffd35a; }
+  .riskcard .rc-title::before { content: "🟨"; width: auto; height: auto; margin-right: 6px; background: none; box-shadow: none; border-radius: 0; vertical-align: baseline; }
+}
+
 /* ===== 小手機 ≤430 ===== */
 @media (max-width: 430px) {
   .dashboard-shell { padding: 10px 10px 12px; }
