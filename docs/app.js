@@ -9,12 +9,24 @@ const FINMIND = "https://api.finmindtrade.com/api/v4/data";   // 唯一允許的
 const TW_RE = /^[0-9]{4,6}$/;
 const US_RE = /^[A-Za-z]{1,10}$/;
 
-// 前端股票名稱對照（純前端，無後端查詢）。key 一律小寫；中文小寫等同原字。
+// 前端股票名稱對照（純前端本地 mapping，無後端查詢、不新增 API）。key 一律小寫；中文小寫等同原字。
 const SYMBOL_ALIASES = {
-  "台積電": { market: "TW", symbol: "2330" }, "台積": { market: "TW", symbol: "2330" }, "tsmc": { market: "TW", symbol: "2330" },
-  "鴻海": { market: "TW", symbol: "2317" }, "foxconn": { market: "TW", symbol: "2317" },
+  // --- 台股個股 ---
+  "台積電": { market: "TW", symbol: "2330" }, "台積": { market: "TW", symbol: "2330" }, "台灣積體電路": { market: "TW", symbol: "2330" }, "tsmc": { market: "TW", symbol: "2330" },
+  "鴻海": { market: "TW", symbol: "2317" }, "鴻海精密": { market: "TW", symbol: "2317" }, "foxconn": { market: "TW", symbol: "2317" },
   "聯發科": { market: "TW", symbol: "2454" }, "mediatek": { market: "TW", symbol: "2454" },
   "台新新光金": { market: "TW", symbol: "2887" }, "台新金": { market: "TW", symbol: "2887" }, "新光金": { market: "TW", symbol: "2887" },
+  "中華電信": { market: "TW", symbol: "2412" }, "中華電": { market: "TW", symbol: "2412" },
+  "聯電": { market: "TW", symbol: "2303" }, "台達電": { market: "TW", symbol: "2308" }, "廣達": { market: "TW", symbol: "2382" },
+  "中鋼": { market: "TW", symbol: "2002" }, "長榮": { market: "TW", symbol: "2603" }, "台塑": { market: "TW", symbol: "1301" },
+  "富邦金": { market: "TW", symbol: "2881" }, "國泰金": { market: "TW", symbol: "2882" }, "玉山金": { market: "TW", symbol: "2884" },
+  "兆豐金": { market: "TW", symbol: "2886" }, "中信金": { market: "TW", symbol: "2891" },
+  // --- 台股 ETF ---
+  "元大台灣50": { market: "TW", symbol: "0050" }, "台灣50": { market: "TW", symbol: "0050" },
+  "元大高股息": { market: "TW", symbol: "0056" },
+  "國泰永續高股息": { market: "TW", symbol: "00878" },
+  "富邦台50": { market: "TW", symbol: "006208" },
+  // --- 美股 ---
   "輝達": { market: "US", symbol: "NVDA" }, "nvidia": { market: "US", symbol: "NVDA" }, "nvda": { market: "US", symbol: "NVDA" },
   "蘋果": { market: "US", symbol: "AAPL" }, "apple": { market: "US", symbol: "AAPL" }, "aapl": { market: "US", symbol: "AAPL" },
   "微軟": { market: "US", symbol: "MSFT" }, "microsoft": { market: "US", symbol: "MSFT" }, "msft": { market: "US", symbol: "MSFT" },
@@ -24,6 +36,9 @@ const SYMBOL_ALIASES = {
   "臉書": { market: "US", symbol: "META" }, "meta": { market: "US", symbol: "META" },
   "亞馬遜": { market: "US", symbol: "AMZN" }, "amazon": { market: "US", symbol: "AMZN" }, "amzn": { market: "US", symbol: "AMZN" },
   "amd": { market: "US", symbol: "AMD" }, "超微": { market: "US", symbol: "AMD" },
+  "英特爾": { market: "US", symbol: "INTC" }, "intel": { market: "US", symbol: "INTC" },
+  "網飛": { market: "US", symbol: "NFLX" }, "netflix": { market: "US", symbol: "NFLX" },
+  "博通": { market: "US", symbol: "AVGO" }, "broadcom": { market: "US", symbol: "AVGO" },
 };
 // 解析輸入：trim → alias → 代號格式 → 中文/未知名稱提示。回傳 {market,symbol,switched} 或 {error}
 function resolveSymbolInput(raw) {
@@ -33,8 +48,8 @@ function resolveSymbolInput(raw) {
   if (hit) return { market: hit.market, symbol: hit.symbol, switched: true };
   if (TW_RE.test(t)) return { market: "TW", symbol: t };
   if (US_RE.test(t)) return { market: "US", symbol: t.toUpperCase() };
-  if (/[一-鿿]/.test(t)) return { error: "目前純前端版尚未支援完整中文名稱搜尋，請輸入股票代號，或使用已建立的常用名稱。" };
-  return { error: "目前尚未建立此名稱對照，請輸入股票代號，例如 TSLA。" };
+  if (/[一-鿿]/.test(t)) return { error: "找不到對應代號，請改用股票代號或更完整名稱（例：2330、台積電、輝達）。" };
+  return { error: "找不到對應代號，請改用股票代號或更完整名稱（例：TSLA、Tesla）。" };
 }
 const US_NEWS_RE = /^[A-Za-z][A-Za-z.\-]{0,9}$/;   // 美股新聞搜尋（可含 . 或 -，如 BRK.B）
 const PRICE_TYPE = "最新收盤價（FinMind 日線資料，非即時逐筆報價）";
@@ -1105,43 +1120,63 @@ document.querySelectorAll("[data-act]").forEach((el) => {
 function openSearch(url) { window.open(url, "_blank", "noopener,noreferrer"); }
 function gNews(q, lang) { return "https://news.google.com/search?q=" + encodeURIComponent(q) + "&hl=" + lang; }
 // 依市場 / 代號產生外部搜尋目標（順序對應 data-kind：news / fin / chip|analyst / yahoo）
-function newsTargets(mkt, sym) {
+// kw = 新聞關鍵字（輸入公司名稱時直接用名稱搜尋，更貼近「台積電新聞」）；Yahoo 連結一律用代號
+function newsTargets(mkt, sym, kw) {
+  const q = kw || sym;
   if (mkt === "tw") return [
-    ["📰 台股新聞", gNews(sym + " 台股 新聞", "zh-TW")],
-    ["📊 財報 / 基本面", gNews(sym + " 財報 基本面", "zh-TW")],
-    ["🏦 法人 / 籌碼", gNews(sym + " 外資 投信 自營商 融資 融券", "zh-TW")],
+    ["📰 台股新聞", gNews(q + " 台股 新聞", "zh-TW")],
+    ["📊 財報 / 基本面", gNews(q + " 財報 基本面", "zh-TW")],
+    ["🏦 法人 / 籌碼", gNews(q + " 外資 投信 自營商 融資 融券", "zh-TW")],
     ["📈 Yahoo 股市", "https://tw.stock.yahoo.com/quote/" + encodeURIComponent(sym)],
   ];
   return [
-    ["📰 美股新聞", gNews(sym + " stock news", "en-US")],
-    ["📊 財報 / Earnings", gNews(sym + " earnings financials", "en-US")],
-    ["🎯 分析師評等", gNews(sym + " analyst rating target price", "en-US")],
+    ["📰 美股新聞", gNews(q + " stock news", "en-US")],
+    ["📊 財報 / Earnings", gNews(q + " earnings financials", "en-US")],
+    ["🎯 分析師評等", gNews(q + " analyst rating target price", "en-US")],
     ["📈 Yahoo Finance", "https://finance.yahoo.com/quote/" + encodeURIComponent(sym)],
   ];
 }
+// 新聞輸入解析：先走既有 alias 對照（Apple→AAPL、台積電→2330；中文名稱同時作為新聞關鍵字），
+// 解析不到再退回原始代號格式（BRK.B 等含點號代號）。純前端、不新增 API。
+function resolveNewsInput(mkt, raw) {
+  const t = String(raw || "").trim();
+  if (!t) return { error: "empty" };
+  const r = resolveSymbolInput(t);
+  if (!r.error) {
+    if ((mkt === "tw" && r.market === "TW") || (mkt === "us" && r.market === "US"))
+      return { sym: r.symbol, kw: /[一-鿿]/.test(t) ? t : r.symbol };
+    return { error: "market", other: r.market };
+  }
+  if (mkt === "tw" && TW_RE.test(t)) return { sym: t, kw: t };
+  if (mkt === "us" && !/[一-鿿]/.test(t) && US_NEWS_RE.test(t.toUpperCase())) return { sym: t.toUpperCase(), kw: t.toUpperCase() };
+  return { error: "notfound" };
+}
 // 把搜尋連結渲染進 modal 結果區（即使彈窗被瀏覽器阻擋，使用者仍可看到並點擊連結）
-function renderNewsLinks(mkt, sym) {
+function renderNewsLinks(mkt, sym, kw) {
   const box = $(mkt === "tw" ? "tw-news-result" : "us-news-result"); if (!box) return;
-  const links = newsTargets(mkt, sym).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(" ");
-  box.innerHTML = `<p class="nr-head">${esc(sym)} 的外部搜尋連結（新分頁開啟）：</p><p class="news-links">${links}</p>`
+  const links = newsTargets(mkt, sym, kw).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(" ");
+  const label = (kw && kw !== sym) ? `${sym}（${kw}）` : sym;
+  box.innerHTML = `<p class="nr-head">${esc(label)} 的外部搜尋連結（新分頁開啟）：</p><p class="news-links">${links}</p>`
     + `<p class="nr-note muted">新聞 / 法人消息屬外部來源，純前端版於 CORS 限制下不直接抓取新聞內容，改以可點擊連結呈現。</p>`;
 }
 document.querySelectorAll("[data-news]").forEach((btn) => btn.addEventListener("click", () => {
   const mkt = btn.getAttribute("data-news"), kind = btn.getAttribute("data-kind");
   const raw = (mkt === "tw" ? $("tw-news-sym").value : $("us-news-sym").value).trim();
-  const sym = mkt === "tw" ? raw : raw.toUpperCase();
   const box = $(mkt === "tw" ? "tw-news-result" : "us-news-result");
-  const re = mkt === "tw" ? TW_RE : US_NEWS_RE;
-  if (!re.test(sym)) {
-    const msg = mkt === "tw" ? "請先輸入有效台股代號，例如 2330、2454、2317。" : "請先輸入有效美股代號，例如 AAPL、NVDA、MSFT。";
+  const ri = resolveNewsInput(mkt, raw);
+  if (ri.error) {
+    let msg;
+    if (ri.error === "market") msg = ri.other === "US" ? "此名稱屬於美股，請改用美股新聞搜尋。" : "此名稱屬於台股，請改用台股新聞搜尋。";
+    else if (ri.error === "empty") msg = mkt === "tw" ? "請先輸入台股代號或公司名稱（例：2330、台積電）。" : "請先輸入美股代號或公司名稱（例：NVDA、輝達、Apple）。";
+    else msg = "找不到對應代號，請改用股票代號或更完整名稱。";
     if (box) box.innerHTML = `<span class="muted">${esc(msg)}</span>`;
     toast(msg); return;
   }
-  const targets = newsTargets(mkt, sym);
+  const targets = newsTargets(mkt, ri.sym, ri.kw);
   const idxMap = { news: 0, fin: 1, chip: 2, analyst: 2, yahoo: 3 };
   const idx = idxMap[kind] == null ? 0 : idxMap[kind];
-  renderNewsLinks(mkt, sym);     // 先渲染可見連結（空狀態 / 結果都看得到）
-  openSearch(targets[idx][1]);   // 再嘗試開啟使用者點選的搜尋（被阻擋時上方連結仍可點）
+  renderNewsLinks(mkt, ri.sym, ri.kw);   // 先渲染可見連結（空狀態 / 結果都看得到）
+  openSearch(targets[idx][1]);           // 再嘗試開啟使用者點選的搜尋（被阻擋時上方連結仍可點）
 }));
 // 股票快查：台股 / 美股 兩列各自查詢；alias 命中跨市場時自動切換並提示
 function runSearch(raw, preferMarket) {

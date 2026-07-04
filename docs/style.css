@@ -768,23 +768,23 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
 @media (max-width: 720px) {
   /* 手機專用色票：cyber 藍 remap 成阿根廷天空藍 / 白 / 深藍（桌機 :root 不變）*/
   :root {
-    --bg0: #0a1c3d; --bg1: #12305e; --bg2: #16386b;
-    --panel-a: rgba(24, 52, 100, .9); --panel-b: rgba(13, 32, 66, .93);
-    --line: rgba(165, 212, 255, .32); --line2: rgba(165, 212, 255, .55);
-    --cyan: #6cc3ff; --glow: 0 0 22px rgba(108, 195, 255, .18);
-    --fg: #eef6ff; --muted: #a6c1e0; --gold: #ffd35a;
-    --arg-blue: #6cc3ff; --arg-blue-soft: rgba(108, 195, 255, .22); --arg-line: rgba(190, 222, 255, .75);
+    --bg0: #0c2148; --bg1: #16386b; --bg2: #1a4078;
+    --panel-a: rgba(30, 62, 116, .88); --panel-b: rgba(16, 38, 78, .92);
+    --line: rgba(170, 215, 255, .34); --line2: rgba(170, 215, 255, .58);
+    --cyan: #6cc3ff; --glow: 0 0 22px rgba(108, 195, 255, .2);
+    --fg: #f0f7ff; --muted: #abc6e6; --gold: #ffd35a;
+    --arg-blue: #6cc3ff; --arg-blue-soft: rgba(108, 195, 255, .22); --arg-line: rgba(195, 225, 255, .78);
   }
   /* 隱藏左上角重複標題（app bar）：手機版只保留主視覺區大標題 */
   .appbar { display: none !important; }
   /* 深藍球場背景：深藍漸層 + 天空藍上方光 + 淡白格線 + 中圈；移除桌機 cyan 疊層 */
   body {
     background:
-      radial-gradient(circle at 50% 40%, transparent 66px, rgba(190, 222, 255, .13) 67px, transparent 69px),
-      radial-gradient(circle at 50% 10%, rgba(140, 205, 255, .24), transparent 34%),
-      linear-gradient(90deg, rgba(190, 222, 255, .06) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(190, 222, 255, .055) 1px, transparent 1px),
-      linear-gradient(180deg, #16386b 0%, #0a1c3d 100%);
+      radial-gradient(circle at 50% 40%, transparent 66px, rgba(195, 225, 255, .14) 67px, transparent 69px),
+      radial-gradient(circle at 50% 9%, rgba(150, 210, 255, .28), transparent 36%),
+      linear-gradient(90deg, rgba(195, 225, 255, .065) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(195, 225, 255, .06) 1px, transparent 1px),
+      linear-gradient(180deg, #1a4078 0%, #0c2148 100%);
     background-size: auto, auto, 74px 74px, 74px 74px, auto;
     background-attachment: fixed;
   }
@@ -794,13 +794,12 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .card, .panel { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(180, 215, 255, .05), var(--glow); }
   .card h2::before, .panel h2::before { background: var(--arg-blue); box-shadow: 0 0 10px var(--arg-blue); }
 
-  /* 足球副標 badge（先發陣容 / 戰術快查 / 替補席）— 純 CSS，不動 DOM；阿根廷藍白 */
-  #myholdings > h2::after, #query > h2::after, .aux-tools .aux-title::after {
-    display: inline-block; margin-left: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
-    color: #06132b; background: linear-gradient(180deg, #a7d5ff, #6cc3ff); border-radius: 999px; vertical-align: 2px; box-shadow: 0 0 10px rgba(108, 195, 255, .45); }
-  #myholdings > h2::after { content: "先發陣容"; }
-  #query > h2::after { content: "戰術快查"; }
-  .aux-tools .aux-title::after { content: "替補席"; }
+  /* V8：移除足球位置標籤文字（badge），輔助工具標題改 ⚽ 前綴 */
+  .aux-tools .aux-title::before { content: "⚽ "; width: auto; height: auto; margin-right: 4px; background: none; box-shadow: none; border-radius: 0; vertical-align: 0; filter: drop-shadow(0 0 8px rgba(140, 210, 255, .6)); }
+  /* 風險提示：右側淡淡盾牌裝飾（emoji，非圖片）*/
+  .riskcard { position: relative; overflow: hidden; }
+  .riskcard::after { content: "🛡️"; position: absolute; right: 8px; bottom: 4px; font-size: 46px; opacity: .16; pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(140, 210, 255, .6)); }
 
   /* 按鈕：藍白描邊（取代亮 cyan / 綠）*/
   button { border-color: rgba(150, 205, 255, .55); color: #eaf4ff; background: rgba(14, 36, 74, .72); box-shadow: inset 0 0 16px rgba(108, 195, 255, .07); }
@@ -820,7 +819,7 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .top-title::after { background: linear-gradient(90deg, transparent, rgba(180, 215, 255, .85)); }
   .top-title .tb-mid h1 { -webkit-text-fill-color: #f2f8ff; color: #f2f8ff; text-shadow: 0 0 12px rgba(108, 195, 255, .6), 0 0 26px rgba(50, 120, 220, .45); }
   .top-title .tb-sub { color: #8fd0ff; }
-  .top-title .tagline::after { content: "⚽"; display: block; margin: 12px auto 2px; font-size: 30px; line-height: 1; filter: drop-shadow(0 0 12px rgba(120, 200, 255, .7)); }
+  .top-title .tagline::after { content: "⚽"; position: absolute; right: 12px; bottom: 10px; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 14px rgba(140, 210, 255, .8)); }
 
   /* 輔助工具：兩張並排卡（黃金 / 新聞），內容上、按鈕置底，等高不爆版；黃金保留金色價格 */
   .aux-tools .card { justify-content: flex-start; gap: 6px; padding: 16px 12px 14px; min-height: 176px; }
