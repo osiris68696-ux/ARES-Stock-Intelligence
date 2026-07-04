@@ -794,12 +794,8 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .card, .panel { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(180, 215, 255, .05), var(--glow); }
   .card h2::before, .panel h2::before { background: var(--arg-blue); box-shadow: 0 0 10px var(--arg-blue); }
 
-  /* V8：移除足球位置標籤文字（badge），輔助工具標題改 ⚽ 前綴 */
+  /* V8：不使用任何足球位置標籤膠囊；輔助工具標題僅加 ⚽ 前綴 */
   .aux-tools .aux-title::before { content: "⚽ "; width: auto; height: auto; margin-right: 4px; background: none; box-shadow: none; border-radius: 0; vertical-align: 0; filter: drop-shadow(0 0 8px rgba(140, 210, 255, .6)); }
-  /* 風險提示：右側淡淡盾牌裝飾（emoji，非圖片）*/
-  .riskcard { position: relative; overflow: hidden; }
-  .riskcard::after { content: "🛡️"; position: absolute; right: 8px; bottom: 4px; font-size: 46px; opacity: .16; pointer-events: none;
-    filter: drop-shadow(0 0 10px rgba(140, 210, 255, .6)); }
 
   /* 按鈕：藍白描邊（取代亮 cyan / 綠）*/
   button { border-color: rgba(150, 205, 255, .55); color: #eaf4ff; background: rgba(14, 36, 74, .72); box-shadow: inset 0 0 16px rgba(108, 195, 255, .07); }
@@ -819,15 +815,14 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .top-title::after { background: linear-gradient(90deg, transparent, rgba(180, 215, 255, .85)); }
   .top-title .tb-mid h1 { -webkit-text-fill-color: #f2f8ff; color: #f2f8ff; text-shadow: 0 0 12px rgba(108, 195, 255, .6), 0 0 26px rgba(50, 120, 220, .45); }
   .top-title .tb-sub { color: #8fd0ff; }
-  .top-title .tagline::after { content: "⚽"; position: absolute; right: 12px; bottom: 10px; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 14px rgba(140, 210, 255, .8)); }
+  .top-title .tagline::after { content: "⚽"; position: absolute; right: 8px; bottom: 6px; font-size: 24px; line-height: 1; filter: drop-shadow(0 0 12px rgba(140, 210, 255, .8)); pointer-events: none; }
 
   /* 輔助工具：兩張並排卡（黃金 / 新聞），內容上、按鈕置底，等高不爆版；黃金保留金色價格 */
   .aux-tools .card { justify-content: flex-start; gap: 6px; padding: 16px 12px 14px; min-height: 176px; }
   .goldmini > button, .news-card.aux-card button { display: inline-flex; width: 100%; min-height: 40px; margin-top: auto; padding: 0 8px; font-size: 13px; }
   .goldmini .gm-price { color: var(--gold); text-shadow: 0 0 12px rgba(255, 200, 80, .4); }
 
-  /* 風險提示：深藍底、淺藍描邊（不用綠 / 不用黃牌）；維持 details 收合 */
-  .riskcard { border-left: 3px solid var(--arg-blue); }
+  /* 風險提示：搜尋前直接展開的一般藍白卡（不收合、不加盾牌浮水印）*/
 }
 
 /* ===== 小手機 ≤430 ===== */
