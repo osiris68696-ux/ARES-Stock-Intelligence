@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>台美股・黃金智慧分析</title>
   <meta name="description" content="台美股與黃金價格追蹤：股票 × 黃金 × 技術面 × 籌碼面，投資決策輔助工具。僅供研究，不構成投資建議。" />
-  <link rel="stylesheet" href="./style.css?v=20260704-021" />
+  <link rel="stylesheet" href="./style.css?v=20260704-022" />
 </head>
 <body>
   <header class="appbar"><div class="appbar-inner"><span class="brand">📈 台美股・黃金智慧分析</span></div></header>
@@ -166,19 +166,16 @@
         <!-- 查詢後：基本面 / 技術面 / 籌碼面 / 資料來源（精簡）顯示在此 -->
         <div id="rightResult"></div>
 
-        <details class="card riskcard" id="riskcard">
-          <summary class="rc-summary"><span class="rc-title">⚠ 風險提示</span></summary>
+        <section class="card riskcard" id="riskcard">
+          <h2>⚠ 風險提示</h2>
           <ul>
             <li>資料可能延遲，請以交易所或券商報價為準。</li>
             <li>分析結果僅供研究，不構成投資建議。</li>
             <li>ETF 適合分批與長期配置，不宜短線追價。</li>
             <li>單一資料來源可能有誤差，請交叉比對。</li>
           </ul>
-        </details>
+        </section>
       </aside>
-
-      <!-- 手機版查詢後分隔：股票分析結束、以下為延伸工具（桌機隱藏）-->
-      <div class="mobile-section-divider" aria-hidden="true"><span>延伸資訊</span></div>
 
       <!-- 底部（保留容器，查詢後不再使用）-->
       <div class="bottom-panel"><div id="bottomResult"></div></div>
@@ -239,6 +236,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20260704-021"></script>
+  <script src="./app.js?v=20260704-022"></script>
 </body>
 </html>

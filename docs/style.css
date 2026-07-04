@@ -454,23 +454,13 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
 .concl-mobile { display: none; }
 .mobile-query-hint { display: none; }   /* 提示併入股市快查（僅手機顯示）*/
 
-/* 手機專用元件：桌機一律隱藏（mobile-search / 空狀態 CTA / 延伸資訊分隔 / 底部 spacer）*/
+/* 手機專用元件：桌機一律隱藏（mobile-search / 空狀態 CTA / 底部 spacer）*/
 .mobile-search { display: none; }
 .holdings-empty-cta { display: none; }
-.mobile-section-divider { display: none; }
 .mobile-bottom-spacer { display: none; }
 /* 輔助工具：桌機 display:contents（黃金現價照常流入右欄、新聞卡隱藏）；手機才變 2 欄區塊 */
 .aux-tools { display: contents; }
 .aux-title { display: none; }
-
-/* 風險提示（details）：基底樣式；桌機強制展開、無箭頭（看起來像一般卡），手機可收合 */
-.riskcard > summary { list-style: none; cursor: pointer; display: flex; align-items: center; margin: 0; }
-.riskcard > summary::-webkit-details-marker { display: none; }
-.riskcard .rc-title { font-size: 1.04rem; font-weight: 700; color: #eaf6ff; }
-.riskcard .rc-title::before { content: ""; display: inline-block; width: 4px; height: 16px; margin-right: 9px; vertical-align: -2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-.riskcard > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: .8rem; transition: transform .15s; }
-.riskcard:not([open]) > summary::after { transform: rotate(-90deg); }
-.riskcard[open] > summary { margin-bottom: 8px; }
 
 /* ===== 桌機 ≥981：ready stage 為第一屏儀表（高度收斂、不硬撐滿屏；與左右欄視覺對齊）===== */
 @media (min-width: 981px) {
@@ -482,10 +472,6 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .stage-frame { width: 100%; max-width: 100%; min-width: 0; min-height: clamp(560px, 66vh, 720px); }
   /* 桌機去重：左欄「新聞搜尋」隱藏（與「今日市場雷達」功能重疊；手機保留）*/
   .news-card { display: none; }
-  /* 風險提示：桌機強制展開、summary 當作標題（非收合卡）*/
-  .riskcard > ul { display: block; }
-  .riskcard > summary { cursor: default; pointer-events: none; margin-bottom: 8px; }
-  .riskcard > summary::after { display: none; }
   /* 黃金現價卡：CSS 金條堆疊視覺（pointer-events:none 不影響按鈕；僅桌機）*/
   .goldmini { position: relative; overflow: hidden; }
   .gold-visual { display: block; }
@@ -652,16 +638,14 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   #centerResult           { order: 4; }   /* 報價 / 決策 / K線 / 選股 / 操作 / 結論 */
   #rightResult            { order: 5; }   /* 基本 / 技術 / 籌碼 / 資料來源 + 結論 */
   #bottomResult           { order: 6; }   /* （目前為空）*/
-  .mobile-section-divider { order: 7; }   /* 「延伸資訊」分隔（僅查詢後顯示）*/
   .aux-tools              { order: 8; width: 100%; max-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 6px; }   /* 輔助工具（黃金現價 + 新聞搜尋，2 欄；minmax(0,1fr) 防溢出）*/
   .riskcard               { order: 9; }
   .bottom-panel  { display: contents; }   /* 讓 #bottomResult 進入單欄流並可排序 */
   /* 查詢前：空的結果容器不佔位（避免 flex gap 在股市快查與輔助工具之間形成大空白）*/
   #centerResult:empty, #rightResult:empty, #bottomResult:empty { display: none; }
-  /* 「延伸資訊」分隔：只在查詢後（has-result）顯示 */
-  .dashboard-shell.has-result .mobile-section-divider { display: flex; align-items: center; gap: 12px; margin: 6px 2px 0; }
-  .mobile-section-divider span { color: #9fc6dd; font-size: .9rem; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
-  .mobile-section-divider::before, .mobile-section-divider::after { content: ""; flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--line2), transparent); }
+  /* 手機搜尋後：只顯示分析結果 → 隱藏首頁工具（輔助工具＝黃金現價＋新聞搜尋、風險提示）；桌機不受影響 */
+  .dashboard-shell.has-result .aux-tools,
+  .dashboard-shell.has-result .riskcard { display: none !important; }
   /* 手機版必移除：今日市場雷達 / 市場狀態 / 資料狀態（含各種可能 selector，桌機不受影響）*/
   .radar-card, .market-radar, #radarPanel,
   .left-panel .statmini, .right-panel .statmini, .market-status, #marketStatusPanel, .market-status-card,
@@ -753,9 +737,8 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .holdings-empty-cta .he-hint { margin: 2px 0 12px; font-size: 14px; line-height: 1.55; color: var(--muted); }
   .holdings-empty-cta #holdings-add { width: 100%; min-height: 48px; }
 
-  /* 風險提示：手機預設收合（details 無 open），summary 可點展開 */
+  /* 風險提示：搜尋前直接展開（一般卡片、不收合；搜尋後由 has-result 隱藏）*/
   .riskcard { padding: 14px 16px; }
-  .riskcard > summary { min-height: 40px; }
 }
 
 /* ===== 手機 ≤720：報價 / 決策 / K線工具列 / 分數卡 微調 ===== */
@@ -785,23 +768,23 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
 @media (max-width: 720px) {
   /* 手機專用色票：cyber 藍 remap 成阿根廷天空藍 / 白 / 深藍（桌機 :root 不變）*/
   :root {
-    --bg0: #050e22; --bg1: #0a1a38; --bg2: #0b1e42;
-    --panel-a: rgba(14, 36, 74, .92); --panel-b: rgba(7, 20, 44, .95);
-    --line: rgba(150, 205, 255, .28); --line2: rgba(150, 205, 255, .52);
-    --cyan: #6cc3ff; --glow: 0 0 22px rgba(108, 195, 255, .16);
-    --fg: #eaf4ff; --muted: #9db8d8; --gold: #ffd35a;
-    --arg-blue: #6cc3ff; --arg-blue-soft: rgba(108, 195, 255, .22); --arg-line: rgba(180, 215, 255, .72);
+    --bg0: #0a1c3d; --bg1: #12305e; --bg2: #16386b;
+    --panel-a: rgba(24, 52, 100, .9); --panel-b: rgba(13, 32, 66, .93);
+    --line: rgba(165, 212, 255, .32); --line2: rgba(165, 212, 255, .55);
+    --cyan: #6cc3ff; --glow: 0 0 22px rgba(108, 195, 255, .18);
+    --fg: #eef6ff; --muted: #a6c1e0; --gold: #ffd35a;
+    --arg-blue: #6cc3ff; --arg-blue-soft: rgba(108, 195, 255, .22); --arg-line: rgba(190, 222, 255, .75);
   }
   /* 隱藏左上角重複標題（app bar）：手機版只保留主視覺區大標題 */
   .appbar { display: none !important; }
   /* 深藍球場背景：深藍漸層 + 天空藍上方光 + 淡白格線 + 中圈；移除桌機 cyan 疊層 */
   body {
     background:
-      radial-gradient(circle at 50% 40%, transparent 66px, rgba(180, 215, 255, .12) 67px, transparent 69px),
-      radial-gradient(circle at 50% 12%, rgba(108, 195, 255, .18), transparent 32%),
-      linear-gradient(90deg, rgba(180, 215, 255, .05) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(180, 215, 255, .045) 1px, transparent 1px),
-      linear-gradient(180deg, #0b1e42 0%, #050e22 100%);
+      radial-gradient(circle at 50% 40%, transparent 66px, rgba(190, 222, 255, .13) 67px, transparent 69px),
+      radial-gradient(circle at 50% 10%, rgba(140, 205, 255, .24), transparent 34%),
+      linear-gradient(90deg, rgba(190, 222, 255, .06) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(190, 222, 255, .055) 1px, transparent 1px),
+      linear-gradient(180deg, #16386b 0%, #0a1c3d 100%);
     background-size: auto, auto, 74px 74px, 74px 74px, auto;
     background-attachment: fixed;
   }

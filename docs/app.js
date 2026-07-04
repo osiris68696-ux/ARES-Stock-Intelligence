@@ -608,7 +608,7 @@ async function refreshCurrent(seq, isFirst) {
     const prevClose = p.lastClose;
     const R = renderResult(a, { updatedAt: nowStamp(), autoVal: p.autoVal });
     $("centerResult").innerHTML = R.center; $("rightResult").innerHTML = R.right; $("bottomResult").innerHTML = R.bottom;
-    const shell = document.querySelector(".dashboard-shell"); if (shell) shell.classList.add("has-result");   // 手機版「延伸資訊」分隔（桌機 CSS 不理會）
+    const shell = document.querySelector(".dashboard-shell"); if (shell) shell.classList.add("has-result");   // 手機搜尋後：隱藏輔助工具 / 風險提示（桌機 CSS 不理會）
     p.lastClose = a.ind.close;
     const wrap = $("centerResult").querySelector(".kline-wrap");
     if (wrap) setupKline(wrap, a.bars, a.ind.support, a.ind.resistance, initView);
