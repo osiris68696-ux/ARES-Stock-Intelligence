@@ -825,7 +825,19 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 風險提示：搜尋前直接展開的一般藍白卡（不收合、不加盾牌浮水印）*/
 }
 
-/* ===================== 手機版 V8 版面重做（≤720；依圖片重排比例 / 間距 / 卡片層級；桌機完全不受影響）===================== */
+/* ===== 小手機 ≤430（只留搜尋後結果頁微調；首頁比例交給檔尾 FINAL MOBILE HOME OVERRIDE）===== */
+@media (max-width: 430px) {
+  .result .block { padding: 12px; }
+  .quote-hero .px { font-size: 1.95rem; } .qh-name h3 { font-size: 1.1rem; }
+  .qh-meta { grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+  .dh-badges { gap: 6px; } .dh-b { font-size: .82rem; padding: 3px 8px; }
+}
+
+/* ============================================================================
+   FINAL MOBILE HOME OVERRIDE - must stay after all max-width rules
+   （手機搜尋前首頁 V8 最終覆蓋；置於所有 max-width media query 之後，
+    確保 390 / 393 / 430 / 720px 都不被前面舊規則蓋掉。只影響手機、不動桌機。）
+   ============================================================================ */
 @media (max-width: 720px) {
   /* 垂直節奏：卡片間距一致（Hero → 持股 → 快查 → 工具 → 風險 → footer）*/
   .dashboard-shell { gap: 16px; padding: 12px 14px 0; }
@@ -838,23 +850,23 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
       radial-gradient(130% 62% at 50% -8%, rgba(150, 210, 255, .34), transparent 60%),
       linear-gradient(90deg, rgba(200, 228, 255, .06) 1px, transparent 1px),
       linear-gradient(0deg, rgba(200, 228, 255, .055) 1px, transparent 1px),
-      linear-gradient(180deg, #1e4a86 0%, #0c2148 62%, #081a3a 100%);
-    background-size: auto, auto, auto, 76px 76px, 76px 76px, auto;
-    background-attachment: fixed;
+      linear-gradient(180deg, #1e4a86 0%, #0c2148 62%, #081a3a 100%) !important;
+    background-size: auto, auto, auto, 76px 76px, 76px 76px, auto !important;
+    background-attachment: fixed !important;
   }
 
-  /* Hero：無邊框，直接置於球場背景上；大標題置中發光、英文副標 / 中文標語堆疊、足球在右上角不遮字 */
+  /* Hero：無邊框，直接置於球場背景上；大標題置中發光、副標 / 標語堆疊、足球在右上角不遮字 */
   .top-title { margin: 4px 2px 2px; padding: 30px 10px 6px; border: none; background: none; text-align: center; position: relative; }
   .top-title::before, .top-title::after { display: none; }
   .top-title .tb-mid h1 { font-size: clamp(24px, 7.4vw, 32px); font-weight: 900; letter-spacing: .02em; line-height: 1.12;
-    -webkit-text-fill-color: #f4faff; color: #f4faff; text-shadow: 0 0 14px rgba(120, 200, 255, .7), 0 0 30px rgba(60, 130, 230, .5); }
+    background: none; -webkit-text-fill-color: #f4faff; color: #f4faff; text-shadow: 0 0 14px rgba(120, 200, 255, .7), 0 0 30px rgba(60, 130, 230, .5); }
   .top-title .tb-sub { margin-top: 7px; font-size: 12px; letter-spacing: .32em; color: #a5d8ff; }
   .top-title .tagline { margin-top: 9px; font-size: 13px; line-height: 1.45; color: rgba(224, 240, 255, .82); }
-  .top-title .tagline::after { top: 2px; right: 6px; bottom: auto; font-size: 26px; }
+  .top-title .tagline::after { content: "⚽"; position: absolute; top: 2px; right: 6px; bottom: auto; font-size: 26px; line-height: 1; filter: drop-shadow(0 0 12px rgba(140, 210, 255, .8)); pointer-events: none; }
 
-  /* 卡片：一致圓角 / 內距 / 標題大小 */
-  #myholdings, #query, .riskcard { border-radius: 16px; padding: 16px 16px; }
-  #myholdings > h2, #query > h2, .aux-tools .aux-title, .riskcard > h2 { font-size: 1.14rem; margin: 0 0 12px; }
+  /* 卡片：一致圓角 / 內距 / 標題大小（一律用 ID，穩過 .side-panel .card 與 ≤430 .card 舊規則）*/
+  #myholdings, #query, #riskcard { border-radius: 16px; padding: 16px 16px; }
+  #myholdings > h2, #query > h2, .aux-tools .aux-title, #riskcard > h2 { font-size: 1.14rem; margin: 0 0 12px; }
 
   /* 我的持股：空狀態文案 + 整條按鈕 */
   .holdings-empty-cta .he-hint { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; }
@@ -877,16 +889,10 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .goldmini > button, .news-card.aux-card button { min-height: 42px; font-size: 13.5px; border-radius: 10px; }
 
   /* 風險提示：完整展開卡、舒適行距（不收合、無盾牌浮水印、無左粗條）*/
-  .riskcard > ul { margin: 0; padding-left: 20px; }
-  .riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; }
-}
+  #riskcard > ul { margin: 0; padding-left: 20px; }
+  #riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; }
 
-/* ===== 小手機 ≤430 ===== */
-@media (max-width: 430px) {
-  .dashboard-shell { padding: 10px 10px 12px; }
-  .card, .result .block { padding: 12px; }
-  .tb-mid h1 { font-size: 1.25rem; }
-  .quote-hero .px { font-size: 1.95rem; } .qh-name h3 { font-size: 1.1rem; }
-  .qh-meta { grid-template-columns: 1fr 1fr; gap: 3px 12px; }
-  .dh-badges { gap: 6px; } .dh-b { font-size: .82rem; padding: 3px 8px; }
+  /* 底部：單一 spacer（置於 footer 之後）；footer 緊接風險提示、無大空白 */
+  .mobile-bottom-spacer { display: block; width: 100%; height: calc(72px + env(safe-area-inset-bottom)); }
+  footer { margin-top: 20px; padding: 16px 16px; }
 }
