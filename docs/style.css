@@ -454,10 +454,11 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
 .concl-mobile { display: none; }
 .mobile-query-hint { display: none; }   /* 提示併入股市快查（僅手機顯示）*/
 
-/* 手機專用元件：桌機一律隱藏（mobile-search / 空狀態 CTA / 底部 spacer）*/
+/* 手機專用元件：桌機一律隱藏（mobile-search / 空狀態 CTA / 底部 spacer / hero 徽章與足球）*/
 .mobile-search { display: none; }
 .holdings-empty-cta { display: none; }
 .mobile-bottom-spacer { display: none; }
+.m-hero-badge, .m-hero-ball { display: none; }
 /* 輔助工具：桌機 display:contents（黃金現價照常流入右欄、新聞卡隱藏）；手機才變 2 欄區塊 */
 .aux-tools { display: contents; }
 .aux-title { display: none; }
@@ -845,54 +846,98 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 背景：藍白足球場（淺頂深底 + 場地上光 + 中線 + 中圈 + 淡格線）— 純 CSS、無圖片 */
   body {
     background:
-      linear-gradient(to bottom, transparent 41.6%, rgba(200, 228, 255, .16) 42%, transparent 42.4%),
-      radial-gradient(circle at 50% 40%, transparent 64px, rgba(200, 228, 255, .17) 65px, transparent 68px),
-      radial-gradient(130% 62% at 50% -8%, rgba(150, 210, 255, .34), transparent 60%),
-      linear-gradient(90deg, rgba(200, 228, 255, .06) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(200, 228, 255, .055) 1px, transparent 1px),
-      linear-gradient(180deg, #1e4a86 0%, #0c2148 62%, #081a3a 100%) !important;
-    background-size: auto, auto, auto, 76px 76px, 76px 76px, auto !important;
+      linear-gradient(to bottom, transparent 40.7%, rgba(212, 234, 255, .22) 41%, transparent 41.3%),
+      radial-gradient(circle at 50% 39%, transparent 70px, rgba(212, 234, 255, .22) 71px, transparent 74px),
+      radial-gradient(circle at 50% -2%, transparent 150px, rgba(212, 234, 255, .13) 151px, transparent 155px),
+      radial-gradient(135% 55% at 50% -6%, rgba(150, 208, 255, .42), transparent 62%),
+      linear-gradient(90deg, rgba(202, 228, 255, .07) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(202, 228, 255, .06) 1px, transparent 1px),
+      linear-gradient(180deg, #22528f 0%, #0f2a55 55%, #0a1c3d 100%) !important;
+    background-size: auto, auto, auto, auto, 78px 78px, 78px 78px, auto !important;
     background-attachment: fixed !important;
   }
+  .dashboard-shell { position: relative; }
+  .dashboard-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(118deg, rgba(150, 210, 255, .12) 0 7%, transparent 20%),
+      linear-gradient(-118deg, rgba(150, 210, 255, .10) 0 7%, transparent 20%); }
 
   /* Hero：無邊框，直接置於球場背景上；大標題置中發光、副標 / 標語堆疊、足球在右上角不遮字 */
-  .top-title { margin: 4px 2px 2px; padding: 30px 10px 6px; border: none; background: none; text-align: center; position: relative; }
+  .top-title { margin: 2px 0 2px; padding: 8px 8px 6px; border: none; background: none; text-align: center; position: relative; }
   .top-title::before, .top-title::after { display: none; }
-  .top-title .tb-mid h1 { font-size: clamp(24px, 7.4vw, 32px); font-weight: 900; letter-spacing: .02em; line-height: 1.12;
-    background: none; -webkit-text-fill-color: #f4faff; color: #f4faff; text-shadow: 0 0 14px rgba(120, 200, 255, .7), 0 0 30px rgba(60, 130, 230, .5); }
-  .top-title .tb-sub { margin-top: 7px; font-size: 12px; letter-spacing: .32em; color: #a5d8ff; }
-  .top-title .tagline { margin-top: 9px; font-size: 13px; line-height: 1.45; color: rgba(224, 240, 255, .82); }
-  .top-title .tagline::after { content: "⚽"; position: absolute; top: 2px; right: 6px; bottom: auto; font-size: 26px; line-height: 1; filter: drop-shadow(0 0 12px rgba(140, 210, 255, .8)); pointer-events: none; }
+  .m-hero-badge { display: block; width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle, #ffe08a 0 22%, transparent 24%), repeating-conic-gradient(from 0deg, #ffd35a 0 6deg, transparent 6deg 12deg);
+    box-shadow: 0 0 18px rgba(255, 210, 110, .5); }
+  .m-hero-badge::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(circle, #fff3c8, #f6c34a); }
+  .top-title .titlebox { display: block; }
+  .top-title .tb-line { display: none; }
+  .top-title .tb-mid { display: block; flex: none; padding: 0; background: none; border: none; box-shadow: none; -webkit-clip-path: none; clip-path: none; }
+  .top-title .tb-mid h1 { font-size: clamp(25px, 7.6vw, 33px); font-weight: 900; letter-spacing: .015em; line-height: 1.12;
+    background: none; -webkit-text-fill-color: #f4faff; color: #f4faff; text-shadow: 0 0 16px rgba(120, 200, 255, .75), 0 2px 26px rgba(50, 120, 220, .5); }
+  .top-title .tb-sub { margin: 8px 0 0; font-size: clamp(10px, 2.9vw, 12.5px); letter-spacing: .28em; color: #9ad3ff; white-space: nowrap; }
+  .top-title .tagline { margin: 10px auto 4px; max-width: 96%; padding: 6px 12px; font-size: 12.5px; line-height: 1.4; color: #e6f2ff;
+    background: linear-gradient(90deg, transparent, rgba(120, 185, 255, .16), transparent);
+    border-top: 1px solid rgba(170, 215, 255, .28); border-bottom: 1px solid rgba(170, 215, 255, .28); }
+  .m-hero-ball { display: block; position: absolute; top: 0; right: 2px; font-size: 40px; line-height: 1; pointer-events: none;
+    filter: drop-shadow(-14px 6px 14px rgba(150, 210, 255, .8)) drop-shadow(0 0 8px rgba(255, 255, 255, .5)); }
+  .top-title .tagline::after { content: none; }
 
-  /* 卡片：一致圓角 / 內距 / 標題大小（一律用 ID，穩過 .side-panel .card 與 ≤430 .card 舊規則）*/
-  #myholdings, #query, #riskcard { border-radius: 16px; padding: 16px 16px; }
-  #myholdings > h2, #query > h2, .aux-tools .aux-title, #riskcard > h2 { font-size: 1.14rem; margin: 0 0 12px; }
+  /* ===== 玻璃卡系統（我的持股 / 股市快查 / 輔助工具 / 風險提示）===== */
+  #myholdings, #query, #riskcard, .aux-tools .card {
+    background: linear-gradient(180deg, rgba(22, 46, 90, .74), rgba(10, 26, 54, .84));
+    border: 1px solid rgba(150, 205, 255, .42); border-radius: 18px; position: relative; overflow: hidden;
+    box-shadow: 0 12px 30px rgba(4, 14, 34, .5), inset 0 1px 0 rgba(212, 234, 255, .22), 0 0 0 1px rgba(120, 180, 255, .06);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #myholdings, #query, #riskcard { padding: 18px 16px; }
+  #myholdings::before, #query::before, #riskcard::before, .aux-tools .card::before {
+    content: ""; position: absolute; left: 16%; right: 16%; top: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(185, 222, 255, .95), transparent); pointer-events: none; }
+  /* 區塊標題：左側亮條 + emoji + 文字 */
+  #myholdings > h2, #query > h2, #riskcard > h2, .aux-tools .aux-title {
+    display: flex; align-items: center; gap: 8px; font-size: 1.2rem; margin: 0 0 14px; color: #eaf4ff; }
+  #myholdings > h2::before, #query > h2::before, #riskcard > h2::before {
+    content: ""; display: inline-block; width: 4px; height: 20px; border-radius: 2px; flex: 0 0 auto;
+    background: linear-gradient(180deg, #a9d8ff, #3f92e8); box-shadow: 0 0 10px rgba(108, 195, 255, .75); }
+  .aux-tools .aux-title::before { content: "\26BD"; width: auto; height: auto; margin: 0; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 8px rgba(140, 210, 255, .6)); }
 
-  /* 我的持股：空狀態文案 + 整條按鈕 */
+  /* 我的持股 */
   .holdings-empty-cta .he-hint { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; }
-  .holdings-empty-cta #holdings-add { min-height: 50px; font-size: 15px; }
+  .holdings-empty-cta #holdings-add { min-height: 52px; font-size: 15px; font-weight: 800; border-radius: 12px;
+    color: #06132b; background: linear-gradient(180deg, #cfe6ff, #5aa9f0); border: 1px solid rgba(190, 222, 255, .9); box-shadow: 0 0 18px rgba(108, 195, 255, .35); }
 
-  /* 股市快查：tab 三顆同列 / 輸入框 / 主按鈕比例 */
+  /* 股市快查（主操作卡：更亮邊框 + 外光暈）+ segmented control + 主按鈕 */
+  #query { border-color: rgba(150, 205, 255, .6); box-shadow: 0 14px 34px rgba(4, 14, 34, .55), inset 0 1px 0 rgba(212, 234, 255, .28), 0 0 24px rgba(90, 160, 255, .22); }
   .mobile-search .seg-tabs { gap: 10px; margin-bottom: 12px; }
-  .mobile-search .seg-tab { min-height: 46px; font-size: 15px; border-radius: 12px; }
-  .mobile-search #m-search { min-height: 52px; border-radius: 12px; margin-bottom: 12px; }
-  .mobile-search #m-go { min-height: 52px; border-radius: 12px; font-size: 16px; }
+  .mobile-search .seg-tab { min-height: 46px; font-size: 15px; font-weight: 800; border-radius: 12px;
+    color: #cfe6ff; background: rgba(9, 24, 52, .7); border: 1px solid rgba(150, 205, 255, .3); }
+  .mobile-search .seg-tab.is-active { color: #06132b; background: linear-gradient(180deg, #cfe6ff, #5aa9f0); border-color: rgba(190, 222, 255, .95); box-shadow: 0 0 16px rgba(108, 195, 255, .5); }
+  .mobile-search #m-search { min-height: 52px; border-radius: 12px; margin-bottom: 12px; background: rgba(6, 18, 40, .78); border: 1px solid rgba(150, 205, 255, .32); }
+  .mobile-search #m-go { min-height: 54px; border-radius: 12px; font-size: 16px; font-weight: 800;
+    color: #06132b; background: linear-gradient(180deg, #cfe6ff, #4f9ff0); border: 1px solid rgba(190, 222, 255, .95); box-shadow: 0 0 20px rgba(108, 195, 255, .4); }
   .mobile-query-hint { margin-top: 12px; }
 
-  /* 輔助工具：兩張同寬同高卡（內容置頂、按鈕置底、同一組視覺）*/
+  /* 輔助工具：兩張同寬同高玻璃工具卡（icon / 標題 / 內容 / 置底按鈕）*/
   .aux-tools { gap: 12px; margin-top: 2px; }
-  .aux-tools .card { min-height: 172px; padding: 16px 12px 14px; border-radius: 16px; gap: 8px; justify-content: flex-start; overflow: hidden; }
-  .aux-tools .aux-title { margin: 0 0 10px; }
-  .goldmini h2, .news-card.aux-card b { font-size: 1rem; margin: 0; }
-  .goldmini .gm-price { font-size: clamp(20px, 6.4vw, 28px); }
-  .news-card.aux-card .aux-ico { font-size: 1.9rem; }
-  .goldmini > button, .news-card.aux-card button { min-height: 42px; font-size: 13.5px; border-radius: 10px; }
+  .aux-tools .aux-title { grid-column: 1 / -1; margin: 0 0 4px; }
+  .aux-tools .card { min-height: 176px; padding: 16px 12px 14px; gap: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; cursor: pointer; }
+  .goldmini h2, .news-card.aux-card b { font-size: 1.02rem; margin: 0; color: #eaf4ff; }
+  .goldmini h2::before { display: none; }
+  .goldmini #goldMiniBody { margin: 0; }
+  .goldmini .gm-price { font-size: clamp(21px, 6.6vw, 29px); line-height: 1.1; color: var(--gold); text-shadow: 0 0 12px rgba(255, 200, 80, .45); white-space: nowrap; }
+  .goldmini .gm-sub { font-size: .72rem; }
+  .goldmini .gold-visual { display: none !important; }
+  .news-card.aux-card .aux-ico { font-size: 2rem; filter: drop-shadow(0 0 8px rgba(150, 210, 255, .55)); }
+  .news-card.aux-card small { font-size: .78rem; color: var(--muted); }
+  .goldmini > button, .news-card.aux-card button { display: inline-flex; width: 100%; margin-top: auto; min-height: 42px; font-size: 13.5px; font-weight: 700; border-radius: 10px;
+    color: #dbeeff; background: rgba(9, 24, 52, .6); border: 1px solid rgba(150, 205, 255, .5); }
+  .goldmini > button { color: #ffe6a6; border-color: rgba(255, 210, 110, .55); }
 
-  /* 風險提示：完整展開卡、舒適行距（不收合、無盾牌浮水印、無左粗條）*/
+  /* 風險提示：玻璃卡、完整展開、舒適行距 */
   #riskcard > ul { margin: 0; padding-left: 20px; }
-  #riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; }
+  #riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; color: #cfe0f2; }
+  #riskcard li::marker { color: #6cc3ff; }
 
-  /* 底部：單一 spacer（置於 footer 之後）；footer 緊接風險提示、無大空白 */
+  /* 底部：footer 緊接風險提示、置中細線分隔；單一 spacer 置於 footer 之後 */
+  footer { margin-top: 18px; padding: 16px 16px; border-top: 1px solid rgba(150, 205, 255, .16); color: #9db8d8; }
   .mobile-bottom-spacer { display: block; width: 100%; height: calc(72px + env(safe-area-inset-bottom)); }
-  footer { margin-top: 20px; padding: 16px 16px; }
 }
