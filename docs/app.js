@@ -582,12 +582,10 @@ function clearResult(loadingMsg) {
   $("rightResult").innerHTML = ""; $("bottomResult").innerHTML = "";
   const shell = document.querySelector(".dashboard-shell"); if (shell) shell.classList.remove("has-result");
 }
-// 手機版（≤720px）預設收合基本面 / 技術面 / 籌碼面 / 資料來源；桌機展開
+// 基本面 / 技術面 / 籌碼面 / 資料來源：一律展開、不自動收合
+// （修正：手機 Safari 捲動時工具列收合會觸發 resize，導致已展開的段落被自動收回）
 function syncAccordion() {
-  const mob = window.matchMedia("(max-width: 980px)").matches;
-  document.querySelectorAll("#rightResult .info-section").forEach((d) => {
-    if (mob) d.removeAttribute("open"); else d.setAttribute("open", "");
-  });
+  document.querySelectorAll("#rightResult .info-section, #bottomResult .info-section").forEach((d) => d.setAttribute("open", ""));
 }
 // HUD 狀態機：ready（查詢前）/ loading（查詢中）/ done（完成）/ error（失敗）/ hide（隱藏）
 let HUD_T0 = 0;
