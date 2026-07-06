@@ -478,7 +478,7 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   .gold-visual { display: block; }
   .goldmini h2, .goldmini #goldMiniBody, .goldmini button { position: relative; z-index: 1; }
   /* 查詢後中央：K線 + 投資決策摘要 並排 */
-  .center-midrow { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .center-midrow { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; }
   .center-midrow .kline-wrap, .center-midrow .decision { margin: 0; }
   /* 查詢後中央：操作觀點 + 結論 並排 */
   .center-conclrow { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }

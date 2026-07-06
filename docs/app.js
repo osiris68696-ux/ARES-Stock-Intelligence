@@ -41,6 +41,18 @@ const SYMBOL_ALIASES = {
   "博通": { market: "US", symbol: "AVGO" }, "broadcom": { market: "US", symbol: "AVGO" },
 };
 // 解析輸入：trim → alias → 代號格式 → 中文/未知名稱提示。回傳 {market,symbol,switched} 或 {error}
+function partialAliasMatch(key) {
+  // 關鍵字 / 部分公司名稱：輸入為某別名子字串、或別名為輸入子字串即命中；取重疊最長者
+  if (!key || key.length < 2) return null;
+  let best = null, bestScore = 0;
+  for (const k in SYMBOL_ALIASES) {
+    if (k.includes(key) || key.includes(k)) {
+      const score = Math.min(k.length, key.length);
+      if (score > bestScore) { bestScore = score; best = SYMBOL_ALIASES[k]; }
+    }
+  }
+  return best;
+}
 function resolveSymbolInput(raw) {
   const t = String(raw || "").trim();
   if (!t) return { error: "請輸入股票代號或名稱。" };
@@ -48,11 +60,13 @@ function resolveSymbolInput(raw) {
   if (hit) return { market: hit.market, symbol: hit.symbol, switched: true };
   if (TW_RE.test(t)) return { market: "TW", symbol: t };
   if (US_RE.test(t)) return { market: "US", symbol: t.toUpperCase() };
+  const pm = partialAliasMatch(t.toLowerCase());   // 例：積電→2330、輝→NVDA、apple inc→AAPL
+  if (pm) return { market: pm.market, symbol: pm.symbol, switched: true };
   if (/[一-鿿]/.test(t)) return { error: "找不到對應代號，請改用股票代號或更完整名稱（例：2330、台積電、輝達）。" };
   return { error: "找不到對應代號，請改用股票代號或更完整名稱（例：TSLA、Tesla）。" };
 }
 const US_NEWS_RE = /^[A-Za-z][A-Za-z.\-]{0,9}$/;   // 美股新聞搜尋（可含 . 或 -，如 BRK.B）
-const PRICE_TYPE = "最新收盤價（FinMind 日線資料，非即時逐筆報價）";
+const PRICE_TYPE = "最新收盤價";
 const $ = (id) => document.getElementById(id);
 
 /* ---------- 工具 ---------- */
@@ -761,8 +775,7 @@ function renderResult(a, meta) {
         <div class="updctrls"><button class="upd-btn"><span aria-hidden="true">↻</span> 更新價格</button><label class="autolbl">自動更新 <select class="upd-auto"><option value="off">關閉</option><option value="30">每 30 秒</option><option value="60">每 1 分</option><option value="300">每 5 分</option></select></label></div>
       </div>
     </div>
-    <p class="px-note">目前價格以 FinMind 最新可取得資料為準，可能不是即時逐筆報價。</p>
-    ${recent ? "" : `<p class="warn">⚠ 資料可能延遲，請以證交所、NASDAQ/NYSE 或券商報價為準。</p>`}`;
+    `;
 
   let hold = "";
   if (a.holding) { const h = a.holding, cls = h.ret >= 0 ? "pnl-up" : "pnl-down"; hold = `<div class="holding"><b>💼 我的持股</b>　成本 ${fmt(h.cost)}　股數 ${fmt(h.qty, 0)}　市值 ${fmt(h.marketValue)}　<span class="${cls}">報酬 ${fmt(h.ret)}%／損益 ${fmt(h.pnl)}</span>　建議：<b>${esc(h.suggestion)}</b></div>`; }
@@ -798,7 +811,7 @@ function renderResult(a, meta) {
   const zoneCard = `<div class="block sl-zone"><h5>📐 價格區間 / 進場參考</h5>${z ? `<pre class="zones">${esc(z)}</pre>` : "<p>資料不足</p>"}</div>`;
   // 選股邏輯・綜合分析（中央）：標的屬性 + 評分拆解 + 支持/扣分/價格 三卡（為什麼這樣評分、如何影響決策）
   const selSummary = `<div class="block selection sl-analysis">
-      <h4>🧮 選股邏輯・綜合分析　<small>${esc(L.grade)}｜${esc(L.label)}</small></h4>
+      <h4>⑥ 選股邏輯・綜合分析　<small>${esc(L.grade)}｜${esc(L.label)}</small></h4>
       <p class="sl-meta">標的分類：<span class="cat-badge ${L.cat === "資料不足" ? "cat-na" : ""}">${esc(L.cat)}</span>　｜選股分數：<b>${L.total} / 100</b>　｜初步篩選：<b>${esc(L.screen)}</b></p>
       <div class="sl-grid2"><div class="sl-attr"><h5>標的屬性</h5><p>${esc(L.attr)}</p></div><div class="sl-scores"><h5>評分拆解</h5>${bdHTML}</div></div>
       <div class="sl-cards3">${passCard}${riskCard}${zoneCard}</div>
@@ -806,26 +819,26 @@ function renderResult(a, meta) {
 
   let fundamental;
   if (L.cat === "ETF") {
-    fundamental = `<details class="block info-section" open><summary>④ 標的屬性　<small>ETF</small></summary>` + ul([
+    fundamental = `<details class="block info-section" open><summary>③ 標的屬性　<small>ETF</small></summary>` + ul([
       "類型：ETF（一籃子成分股，非單一公司）",
       "評估方式：以追蹤標的走勢、價格位置與風險控制為主",
       "適合策略：分批、定期定額、長期配置",
       "注意事項：短線仍需避開過熱與距離支撐過遠的位置",
     ]) + `</details>`;
   } else if (m !== "TW") {
-    fundamental = `<details class="block info-section" open><summary>④ 基本面　<small>資料源限制</small></summary><p>基本面：<b>資料源限制</b></p>`
+    fundamental = `<details class="block info-section" open><summary>③ 基本面　<small>資料源限制</small></summary><p>基本面：<b>資料源限制</b></p>`
       + `<p class="exp">目前純前端版本尚未接入穩定的美股基本面資料源，因此 EPS、P/E、P/B、營收成長率暫不納入完整評分。這是資料源限制，不代表該公司基本面不佳。完整美股基本面資料有限，分析結果僅供參考。</p></details>`;
   } else {
     const fundList = [
       `EPS（近四季合計）：${f.eps != null ? fmt(f.eps, 2) : "資料不足"}`, `本益比 P/E：${f.pe != null ? fmt(f.pe, 1) : "資料不足"}`, `股價淨值比 P/B：${f.pb != null ? fmt(f.pb, 2) : "資料不足"}`,
       `殖利率：${f.dy != null ? fmt(f.dy, 2) + "%" : "資料不足"}`, `營收成長率（YoY）：${f.revYoy != null ? (f.revYoy >= 0 ? "+" : "") + fmt(f.revYoy, 1) + "%" : "資料不足"}`,
     ];
-    fundamental = `<details class="block info-section" open><summary>④ 基本面　<small>買什麼公司</small></summary>${ul(fundList)}<p class="exp">${esc(fundamentalExplain(f, m))}</p></details>`;
+    fundamental = `<details class="block info-section" open><summary>③ 基本面　<small>買什麼公司</small></summary>${ul(fundList)}<p class="exp">${esc(fundamentalExplain(f, m))}</p></details>`;
   }
 
   const volTxt = i.volRatio != null ? `今量為 20 日均量 ${fmt(i.volRatio, 2)} 倍` : "資料不足";
   const techList = [`MA5：${fmt(i.ma5)}　MA10：${fmt(i.ma10)}`, `MA20：${fmt(i.ma20)}　MA60：${fmt(i.ma60)}`, `RSI：${i.rsi == null ? "—" : fmt(i.rsi, 0) + (i.rsi >= 70 ? "（過熱）" : i.rsi <= 30 ? "（偏弱）" : "（健康）")}`, `支撐：${fmt(i.support)}　壓力：${fmt(i.resistance)}`, `成交量變化：${volTxt}`];
-  const technical = `<details class="block info-section" open><summary>⑤ 技術面　<small>什麼時候買賣</small></summary>${ul(techList)}<p class="exp">${esc(technicalExplain(i))}</p></details>`;
+  const technical = `<details class="block info-section" open><summary>④ 技術面　<small>什麼時候買賣</small></summary>${ul(techList)}<p class="exp">${esc(technicalExplain(i))}</p></details>`;
 
   let chipBody;
   if (a.chip.ok) { const c = a.chip, it = [];
@@ -834,7 +847,7 @@ function renderResult(a, meta) {
     if (c.shortBal != null) it.push(`融券餘額：${thou(c.shortBal)} 張（增減 ${signed(c.shortChg)}）`);
     chipBody = ul(it) + `<p class="exp">${esc(c.explain)}</p>`;
   } else chipBody = `<p>${esc(a.chip.note)}</p><p class="exp">${esc(a.chip.explain)}</p>`;
-  const chip = `<details class="block info-section" open><summary>⑥ 籌碼面　<small>看主力動向</small></summary>${chipBody}</details>`;
+  const chip = `<details class="block info-section" open><summary>⑤ 籌碼面　<small>看主力動向</small></summary>${chipBody}</details>`;
 
   const kline = `<div class="block kline-wrap"><h4>② K 線圖　<small>近 60 日 · 電腦：滾輪縮放／拖曳平移　手機：雙指縮放／單指平移</small></h4>
       <div class="kl-tools"><button data-kl="in">＋ 放大</button><button data-kl="out">－ 縮小</button><button data-kl="reset">⟲ 重設</button><button data-kl="30">30日</button><button data-kl="60">60日</button><button data-kl="120">120日</button><span class="kl-range"></span></div>
@@ -843,20 +856,19 @@ function renderResult(a, meta) {
 
   // 操作觀點 + 結論（中央底部並排；手機版結論移到右欄）
   const opCard = `<div class="block sl-op"><h4>🎛 操作觀點</h4><p>${esc(L.conclusion)}</p></div>`;
-  const conclDesktop = `<div class="block conclusion concl-desktop"><h4>結論</h4><p>${esc(conclusion(i, d))}</p></div>`;
-  const conclMobile = `<div class="block conclusion concl-mobile"><h4>結論</h4><p>${esc(conclusion(i, d))}</p></div>`;
-  const conclRow = `<div class="center-conclrow">${opCard}${conclDesktop}</div>`;
+  const conclBlock = `<div class="block conclusion"><h4>結論</h4><p>${esc(conclusion(i, d))}</p></div>`;
   // 資料來源（精簡）：短欄位 + 一行交叉比對提醒（不做大型交叉驗證卡，item 12/13）
   const srcList = [`資料來源：${esc(a.source)}`, `資料日期：${esc(a.lastDate)}`, `最新收盤：${fmt(i.close)}`, `資料筆數：${a.rows} 筆`];
-  const source = `<details class="block source info-section" open><summary>資料來源</summary>${ul(srcList)}${recent ? "" : `<p class="warn">⚠ 資料可能延遲，請以交易所或券商報價為準。</p>`}<p class="exp">提醒：單一資料來源可能有誤差或延遲，請與交易所或券商報價交叉比對。</p></details>`;
+  const source = `<details class="block source info-section" open><summary>資料來源</summary>${ul(srcList)}<p class="px-note">目前價格以 ${esc(a.source)} 最新可取得資料為準，可能不是即時逐筆報價。</p>${recent ? "" : `<p class="warn">⚠ 資料可能延遲，請以證交所、NASDAQ/NYSE 或券商報價為準。</p>`}<p class="exp">提醒：單一資料來源可能有誤差或延遲，請與交易所或券商報價交叉比對。</p></details>`;
 
-  // 中央主欄：股票主卡 → (K線 + 投資決策摘要) → 進場限制 → 選股邏輯・綜合分析 → (操作觀點 + 結論)
+  // 中央欄：報價 → 我的持股 → ① 投資決策摘要（在上）→ ② K 線圖 → 進場限制
   const center = `<div class="result">${header}${hold}`
-    + `<div class="center-midrow">${kline}${decision}</div>${limitBlock}${selSummary}${conclRow}`
-    + `<p class="disc">以上為公開資料整理與技術指標，僅供研究，不構成投資建議。</p></div>`;
-  // 右欄：資料明細面板 = 基本面 / 技術面 / 籌碼面 / 資料來源（+ 手機版結論，桌機隱藏）
-  const right = `<div class="result side-result">${fundamental}${technical}${chip}${source}${conclMobile}</div>`;
-  return { left: "", center, right, bottom: "" };
+    + `<div class="center-midrow">${decision}${kline}</div>${limitBlock}</div>`;
+  // 右欄（桌機側欄 / 手機接續）：③ 基本面 → ④ 技術面 → ⑤ 籌碼面
+  const right = `<div class="result side-result">${fundamental}${technical}${chip}</div>`;
+  // 底部（手機最下方 / 桌機全寬）：⑥ 選股邏輯・綜合分析 → 操作觀點 → 結論 → 資料來源
+  const bottom = `<div class="result bottom-result">${selSummary}${opCard}${conclBlock}${source}</div>`;
+  return { left: "", center, right, bottom };
 }
 
 /* ===================== 黃金價格分析 ===================== */
