@@ -843,34 +843,51 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 垂直節奏：卡片間距一致（Hero → 持股 → 快查 → 工具 → 風險 → footer）*/
   .dashboard-shell { gap: 16px; padding: 12px 14px 0; }
 
-  /* 背景：藍白足球場（淺頂深底 + 場地上光 + 中線 + 中圈 + 淡格線）— 純 CSS、無圖片 */
+  /* 背景基底：藍白球場氛圍（頂部場館頂光 + 下方球場地面光 + 深藍漸層）— 純 CSS、無圖片 */
   body {
     background:
-      linear-gradient(to bottom, transparent 40.7%, rgba(220, 240, 255, .26) 41%, transparent 41.3%),
-      radial-gradient(circle at 50% 39%, transparent 72px, rgba(220, 240, 255, .26) 73px, transparent 77px),
-      radial-gradient(circle at 50% -2%, transparent 150px, rgba(220, 240, 255, .15) 151px, transparent 155px),
-      radial-gradient(150% 44% at 50% 112%, rgba(120, 190, 255, .38), transparent 60%),
-      radial-gradient(160% 66% at 50% -10%, rgba(160, 214, 255, .55), transparent 60%),
-      linear-gradient(90deg, rgba(206, 230, 255, .08) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(206, 230, 255, .07) 1px, transparent 1px),
-      linear-gradient(180deg, #2c64ab 0%, #164080 42%, #0a2049 100%) !important;
-    background-size: auto, auto, auto, auto, auto, 80px 80px, 80px 80px, auto !important;
+      radial-gradient(150% 56% at 50% -14%, rgba(178, 224, 255, .62), transparent 58%),
+      radial-gradient(140% 52% at 50% 118%, rgba(96, 172, 255, .44), transparent 62%),
+      linear-gradient(180deg, #2f68b0 0%, #17458a 40%, #0a2049 100%) !important;
     background-attachment: fixed !important;
   }
   .dashboard-shell { position: relative; }
-  /* 斜向看台光帶 + 右側速度光束（固定於畫面後方）*/
+  /* ── 球場層（透視草地 / 半場線 / 中圈 / 中點 / 消失點放射邊線）── */
   .dashboard-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(122deg, rgba(210, 235, 255, .18) 0 5%, transparent 15%),
-      linear-gradient(122deg, transparent 18%, rgba(180, 222, 255, .10) 22%, transparent 30%),
-      linear-gradient(-118deg, rgba(160, 214, 255, .12) 0 5%, transparent 16%),
-      linear-gradient(102deg, transparent 62%, rgba(170, 220, 255, .12) 68%, transparent 71%, rgba(200, 232, 255, .1) 76%, transparent 82%); }
-  /* 科技光點（稀疏藍白點）*/
-  .dashboard-shell::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
-    background-image:
-      radial-gradient(circle, rgba(220, 240, 255, .55) 1.1px, transparent 1.6px),
-      radial-gradient(circle, rgba(190, 224, 255, .4) 1px, transparent 1.5px);
-    background-size: 120px 150px, 190px 210px; background-position: 20px 30px, 90px 120px; }
+      /* 中點 */
+      radial-gradient(circle 3px at 50% 47%, rgba(233, 246, 255, .6), transparent 72%),
+      /* 中圈（透視橢圓環）*/
+      radial-gradient(31% 9% at 50% 47%, transparent 66%, rgba(222, 242, 255, .40) 68%, rgba(214, 238, 255, .34) 72%, transparent 75%),
+      /* 半場線（橫貫）*/
+      linear-gradient(to bottom, transparent 46.2%, rgba(224, 243, 255, .38) 46.8%, transparent 47.4%),
+      /* 近端球門區框（下方淡矩形）*/
+      radial-gradient(30% 7% at 50% 86%, transparent 62%, rgba(206, 234, 255, .22) 64%, transparent 68%),
+      /* 遠端球門區框（上方淡橢圓）*/
+      radial-gradient(11% 3.4% at 50% 31%, transparent 58%, rgba(200, 230, 255, .2) 60%, transparent 64%),
+      /* 透視邊線：由上方消失點放射（左右對稱的斜向場線）*/
+      conic-gradient(from 0deg at 50% 21%,
+        transparent 147deg, rgba(206, 234, 255, .22) 148.6deg 149.4deg, transparent 150.8deg,
+        transparent 161deg, rgba(196, 228, 255, .15) 162.4deg 163deg, transparent 164.2deg,
+        transparent 196deg, rgba(196, 228, 255, .15) 197deg 197.6deg, transparent 199deg,
+        transparent 209.5deg, rgba(206, 234, 255, .22) 210.6deg 211.4deg, transparent 213deg,
+        transparent 360deg),
+      /* 草地割草紋（極淡藍綠、下半場才浮現）*/
+      repeating-linear-gradient(to bottom, rgba(74, 156, 224, .06) 0 15px, rgba(96, 182, 228, .015) 15px 30px);
+    -webkit-mask: linear-gradient(to bottom, transparent 13%, #000 33%, #000 100%);
+    mask: linear-gradient(to bottom, transparent 13%, #000 33%, #000 100%); }
+  /* ── 場館層（看台斜向光束 + 右側速度光束 + 藍白光點）── */
+  .dashboard-shell::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .92;
+    background:
+      linear-gradient(118deg, rgba(216, 239, 255, .22) 0 4%, transparent 13%),
+      linear-gradient(118deg, transparent 16%, rgba(186, 225, 255, .12) 20%, transparent 28%),
+      linear-gradient(-116deg, rgba(172, 219, 255, .17) 0 4%, transparent 14%),
+      linear-gradient(-116deg, transparent 17%, rgba(160, 211, 255, .1) 21%, transparent 29%),
+      linear-gradient(100deg, transparent 60%, rgba(176, 223, 255, .15) 66%, transparent 70%, rgba(206, 235, 255, .12) 76%, transparent 82%),
+      radial-gradient(circle, rgba(224, 242, 255, .5) 1.1px, transparent 1.7px),
+      radial-gradient(circle, rgba(190, 224, 255, .38) 1px, transparent 1.6px);
+    background-size: auto, auto, auto, auto, auto, 118px 150px, 188px 208px;
+    background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 22px 26px, 96px 120px; }
 
   /* Hero：無邊框，直接置於球場背景上；大標題置中發光、副標 / 標語堆疊、足球在右上角不遮字 */
   .top-title { margin: 2px 0 2px; padding: 8px 8px 6px; border: none; background: none; text-align: center; position: relative; }
@@ -947,19 +964,32 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
     color: #dbeeff; background: rgba(9, 24, 52, .6); border: 1px solid rgba(150, 205, 255, .5); }
   .goldmini > button { color: #ffe6a6; border-color: rgba(255, 210, 110, .55); }
 
-  /* 風險提示：玻璃卡、完整展開、舒適行距 + 右側盾牌足球裝飾（文字在上、盾牌在下不遮字）*/
+  /* 風險提示：玻璃卡、完整展開、舒適行距 + 右下角發光隊徽盾牌（文字在上、盾牌在下不遮字）*/
   #riskcard > h2, #riskcard > ul { position: relative; z-index: 1; }
-  #riskcard > ul { margin: 0; padding-left: 20px; max-width: 82%; }
+  #riskcard > ul { margin: 0; padding-left: 20px; max-width: 80%; }
   #riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; color: #cfe0f2; }
   #riskcard li::marker { color: #6cc3ff; }
-  .m-risk-shield { display: flex; align-items: center; justify-content: center; position: absolute; right: 10px; bottom: 8px;
-    width: 82px; height: 98px; z-index: 0; pointer-events: none; opacity: .3; font-size: 30px; color: #eef7ff;
-    background: linear-gradient(180deg, rgba(150, 205, 255, .6), rgba(28, 92, 172, .55));
-    -webkit-clip-path: polygon(50% 0, 100% 15%, 100% 58%, 50% 100%, 0 58%, 0 15%);
-    clip-path: polygon(50% 0, 100% 15%, 100% 58%, 50% 100%, 0 58%, 0 15%);
-    filter: drop-shadow(0 0 14px rgba(120, 190, 255, .5)); }
-  .m-risk-shield::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55;
-    background: repeating-linear-gradient(90deg, rgba(215, 236, 255, .55) 0 5px, transparent 5px 11px); }
+  /* 盾牌隊徽：三層（外框盾形＋藍色 glow / 內層藍白直條紋 / 中央發光足球）*/
+  .m-risk-shield {
+    display: flex; align-items: center; justify-content: center; padding-bottom: 22px;
+    position: absolute; right: 6px; bottom: 6px; width: 98px; height: 120px; z-index: 0;
+    pointer-events: none; opacity: .62; font-size: 40px; line-height: 1; color: #ffffff;
+    text-shadow: 0 0 12px rgba(150, 210, 255, .9), 0 2px 6px rgba(4, 16, 40, .7);
+    background: linear-gradient(180deg, rgba(198, 228, 255, .95), rgba(120, 182, 246, .9) 42%, rgba(46, 118, 206, .9));
+    -webkit-clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
+    clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
+    filter: drop-shadow(0 0 13px rgba(122, 196, 255, .8)) drop-shadow(0 5px 10px rgba(4, 16, 40, .55)); }
+  /* 內層：藍白直條紋盾面（inset 讓外緣露出亮邊框）*/
+  .m-risk-shield::before { content: ""; position: absolute; inset: 4px; z-index: -2;
+    background:
+      repeating-linear-gradient(90deg, rgba(230, 245, 255, .92) 0 7px, rgba(38, 98, 178, .95) 7px 15px),
+      linear-gradient(180deg, rgba(30, 88, 168, .96), rgba(15, 52, 116, .96));
+    -webkit-clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
+    clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%); }
+  /* 中央光暈（襯托足球）*/
+  .m-risk-shield::after { content: ""; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
+    width: 58px; height: 58px; z-index: -1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .68), rgba(150, 208, 255, .28) 55%, transparent 72%); }
 
   /* 底部：footer 緊接風險提示、置中細線分隔；單一 spacer 置於 footer 之後 */
   footer { margin-top: 18px; padding: 16px 16px; border-top: 1px solid rgba(150, 205, 255, .16); color: #9db8d8; }
