@@ -843,11 +843,12 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 垂直節奏：卡片間距一致（Hero → 持股 → 快查 → 工具 → 風險 → footer）*/
   .dashboard-shell { gap: 16px; padding: 12px 14px 0; }
 
-  /* 背景基底：藍白球場氛圍（頂部場館頂光 + 下方球場地面光 + 深藍漸層）— 純 CSS、無圖片 */
+  /* 背景基底：由海報切出的球場氛圍圖（bg-field.jpg，精確配色）+ 頂/底光暈 + 深藍漸層備援 */
   body {
     background:
-      radial-gradient(150% 56% at 50% -14%, rgba(178, 224, 255, .62), transparent 58%),
-      radial-gradient(140% 52% at 50% 118%, rgba(96, 172, 255, .44), transparent 62%),
+      radial-gradient(150% 56% at 50% -14%, rgba(178, 224, 255, .5), transparent 58%),
+      radial-gradient(140% 52% at 50% 118%, rgba(96, 172, 255, .38), transparent 62%),
+      url("./bg-field.jpg") center center / cover no-repeat,
       linear-gradient(180deg, #2f68b0 0%, #17458a 40%, #0a2049 100%) !important;
     background-attachment: fixed !important;
   }
@@ -969,27 +970,14 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   #riskcard > ul { margin: 0; padding-left: 20px; max-width: 80%; }
   #riskcard li { margin: 7px 0; line-height: 1.7; font-size: 14.5px; color: #cfe0f2; }
   #riskcard li::marker { color: #6cc3ff; }
-  /* 盾牌隊徽：三層（外框盾形＋藍色 glow / 內層藍白直條紋 / 中央發光足球）*/
+  /* 盾牌隊徽：改用海報切出的真實發光隊徽圖（crest.png），非 CSS 幾何圖 */
   .m-risk-shield {
-    display: flex; align-items: center; justify-content: center; padding-bottom: 22px;
-    position: absolute; right: 6px; bottom: 6px; width: 98px; height: 120px; z-index: 0;
-    pointer-events: none; opacity: .62; font-size: 40px; line-height: 1; color: #ffffff;
-    text-shadow: 0 0 12px rgba(150, 210, 255, .9), 0 2px 6px rgba(4, 16, 40, .7);
-    background: linear-gradient(180deg, rgba(198, 228, 255, .95), rgba(120, 182, 246, .9) 42%, rgba(46, 118, 206, .9));
-    -webkit-clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
-    clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
-    filter: drop-shadow(0 0 13px rgba(122, 196, 255, .8)) drop-shadow(0 5px 10px rgba(4, 16, 40, .55)); }
-  /* 內層：藍白直條紋盾面（inset 讓外緣露出亮邊框）*/
-  .m-risk-shield::before { content: ""; position: absolute; inset: 4px; z-index: -2;
-    background:
-      repeating-linear-gradient(90deg, rgba(230, 245, 255, .92) 0 7px, rgba(38, 98, 178, .95) 7px 15px),
-      linear-gradient(180deg, rgba(30, 88, 168, .96), rgba(15, 52, 116, .96));
-    -webkit-clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%);
-    clip-path: polygon(6% 3%, 94% 3%, 94% 44%, 87% 64%, 72% 82%, 50% 97%, 28% 82%, 13% 64%, 6% 44%); }
-  /* 中央光暈（襯托足球）*/
-  .m-risk-shield::after { content: ""; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
-    width: 58px; height: 58px; z-index: -1; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, .68), rgba(150, 208, 255, .28) 55%, transparent 72%); }
+    display: block; position: absolute; right: 8px; bottom: 6px;
+    width: 106px; height: 109px; z-index: 0; pointer-events: none; opacity: .95;
+    font-size: 0; /* 隱藏 span 內的 ⚽ 文字，改用真實隊徽圖 */
+    background: url("./crest.png") center / contain no-repeat;
+    filter: drop-shadow(0 0 12px rgba(120, 195, 255, .5)); }
+  .m-risk-shield::before, .m-risk-shield::after { content: none; display: none; }
 
   /* 底部：footer 緊接風險提示、置中細線分隔；單一 spacer 置於 footer 之後 */
   footer { margin-top: 18px; padding: 16px 16px; border-top: 1px solid rgba(150, 205, 255, .16); color: #9db8d8; }
