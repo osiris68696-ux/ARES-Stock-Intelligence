@@ -843,18 +843,16 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 垂直節奏：卡片間距一致（Hero → 持股 → 快查 → 工具 → 風險 → footer）*/
   .dashboard-shell { gap: 16px; padding: 12px 14px 0; }
 
-  /* 背景基底：由海報切出的球場氛圍圖（bg-field.jpg，精確配色）+ 頂/底光暈 + 深藍漸層備援 */
+  /* 背景：真實藍色球場圖（bg-field.jpg，1:1 使用者提供）滿版固定；深藍為備援底色 */
   body {
     background:
-      radial-gradient(150% 56% at 50% -14%, rgba(178, 224, 255, .5), transparent 58%),
-      radial-gradient(140% 52% at 50% 118%, rgba(96, 172, 255, .38), transparent 62%),
-      url("./bg-field.jpg?v=20260704-032") center center / cover no-repeat,
-      linear-gradient(180deg, #2f68b0 0%, #17458a 40%, #0a2049 100%) !important;
+      url("./bg-field.jpg?v=20260704-034") center center / cover no-repeat,
+      #0a2049 !important;
     background-attachment: fixed !important;
   }
   .dashboard-shell { position: relative; }
   /* ── 球場層（透視草地 / 半場線 / 中圈 / 中點 / 消失點放射邊線）── */
-  .dashboard-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  .dashboard-shell::before { content: none; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
       /* 中點 */
       radial-gradient(circle 3px at 50% 47%, rgba(233, 246, 255, .6), transparent 72%),
@@ -877,18 +875,21 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
       repeating-linear-gradient(to bottom, rgba(74, 156, 224, .06) 0 15px, rgba(96, 182, 228, .015) 15px 30px);
     -webkit-mask: linear-gradient(to bottom, transparent 13%, #000 33%, #000 100%);
     mask: linear-gradient(to bottom, transparent 13%, #000 33%, #000 100%); }
-  /* ── 場館層（看台斜向光束 + 右側速度光束 + 藍白光點）── */
-  .dashboard-shell::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .92;
+  /* ── 場館層（看台斜向光束：由上方放射、往下漸淡；右側速度光束 + 藍白光點）── */
+  .dashboard-shell::after { content: none; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(118deg, rgba(216, 239, 255, .22) 0 4%, transparent 13%),
-      linear-gradient(118deg, transparent 16%, rgba(186, 225, 255, .12) 20%, transparent 28%),
-      linear-gradient(-116deg, rgba(172, 219, 255, .17) 0 4%, transparent 14%),
-      linear-gradient(-116deg, transparent 17%, rgba(160, 211, 255, .1) 21%, transparent 29%),
-      linear-gradient(100deg, transparent 60%, rgba(176, 223, 255, .15) 66%, transparent 70%, rgba(206, 235, 255, .12) 76%, transparent 82%),
+      linear-gradient(113deg, rgba(216, 239, 255, .34) 0 3%, transparent 12%),
+      linear-gradient(119deg, transparent 8%, rgba(190, 227, 255, .22) 14%, transparent 25%),
+      linear-gradient(107deg, transparent 22%, rgba(200, 231, 255, .16) 31%, transparent 41%),
+      linear-gradient(-112deg, rgba(184, 224, 255, .3) 0 4%, transparent 14%),
+      linear-gradient(-118deg, transparent 10%, rgba(170, 216, 255, .18) 16%, transparent 27%),
+      linear-gradient(-100deg, transparent 58%, rgba(198, 231, 255, .2) 66%, transparent 72%, rgba(216, 240, 255, .14) 78%, transparent 84%),
       radial-gradient(circle, rgba(224, 242, 255, .5) 1.1px, transparent 1.7px),
       radial-gradient(circle, rgba(190, 224, 255, .38) 1px, transparent 1.6px);
-    background-size: auto, auto, auto, auto, auto, 118px 150px, 188px 208px;
-    background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 22px 26px, 96px 120px; }
+    background-size: auto, auto, auto, auto, auto, auto, 118px 150px, 188px 208px;
+    background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 22px 26px, 96px 120px;
+    -webkit-mask: linear-gradient(to bottom, #000 0%, #000 26%, rgba(0,0,0,.4) 68%, rgba(0,0,0,.22) 100%);
+    mask: linear-gradient(to bottom, #000 0%, #000 26%, rgba(0,0,0,.4) 68%, rgba(0,0,0,.22) 100%); }
 
   /* Hero：無邊框，直接置於球場背景上；大標題置中發光、副標 / 標語堆疊、足球在右上角不遮字 */
   .top-title { margin: 2px 0 2px; padding: 8px 8px 6px; border: none; background: none; text-align: center; position: relative; }
@@ -915,12 +916,12 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
     filter: blur(1px); }
   .top-title .tagline::after { content: none; }
 
-  /* ===== 玻璃卡系統（我的持股 / 股市快查 / 輔助工具 / 風險提示）===== */
+  /* ===== 半透明玻璃卡（我的持股 / 股市快查 / 輔助工具 / 風險提示）：讓球場背景透出 ===== */
   #myholdings, #query, #riskcard, .aux-tools .card {
-    background: linear-gradient(180deg, rgba(28, 58, 108, .64), rgba(10, 28, 60, .8));
-    border: 1px solid rgba(165, 214, 255, .55); border-radius: 18px; position: relative; overflow: hidden;
-    box-shadow: 0 16px 38px rgba(3, 12, 32, .55), inset 0 1px 0 rgba(220, 240, 255, .3), inset 0 0 26px rgba(90, 160, 255, .1), 0 0 0 1px rgba(140, 195, 255, .12), 0 0 22px rgba(80, 150, 255, .16);
-    -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+    background: linear-gradient(180deg, rgba(22, 52, 100, .34), rgba(8, 24, 56, .5));
+    border: 1px solid rgba(175, 218, 255, .5); border-radius: 18px; position: relative; overflow: hidden;
+    box-shadow: 0 16px 38px rgba(3, 12, 32, .45), inset 0 1px 0 rgba(220, 240, 255, .26), inset 0 0 26px rgba(90, 160, 255, .1), 0 0 0 1px rgba(140, 195, 255, .12), 0 0 22px rgba(80, 150, 255, .14);
+    -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); }
   #myholdings, #query, #riskcard { padding: 18px 16px; }
   #myholdings::before, #query::before, #riskcard::before, .aux-tools .card::before {
     content: ""; position: absolute; left: 16%; right: 16%; top: 0; height: 2px; border-radius: 2px;
@@ -972,10 +973,10 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   #riskcard li::marker { color: #6cc3ff; }
   /* 盾牌隊徽：改用海報切出的真實發光隊徽圖（crest.png），非 CSS 幾何圖 */
   .m-risk-shield {
-    display: block; position: absolute; right: 8px; bottom: 6px;
-    width: 100px; height: 108px; z-index: 0; pointer-events: none; opacity: .95;
+    display: block; position: absolute; right: 6px; bottom: 4px;
+    width: 108px; height: 115px; z-index: 0; pointer-events: none; opacity: .9;
     font-size: 0; /* 隱藏 span 內的 ⚽ 文字，改用真實隊徽圖 */
-    background: url("./crest.png?v=20260704-032") center / contain no-repeat;
+    background: url("./crest.png?v=20260704-034") center / contain no-repeat;
     filter: drop-shadow(0 0 12px rgba(120, 195, 255, .5)); }
   .m-risk-shield::before, .m-risk-shield::after { content: none; display: none; }
 
