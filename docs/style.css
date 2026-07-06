@@ -848,7 +848,7 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
     background:
       radial-gradient(150% 56% at 50% -14%, rgba(178, 224, 255, .5), transparent 58%),
       radial-gradient(140% 52% at 50% 118%, rgba(96, 172, 255, .38), transparent 62%),
-      url("./bg-field.jpg") center center / cover no-repeat,
+      url("./bg-field.jpg?v=20260704-032") center center / cover no-repeat,
       linear-gradient(180deg, #2f68b0 0%, #17458a 40%, #0a2049 100%) !important;
     background-attachment: fixed !important;
   }
@@ -973,9 +973,9 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; -ms-user
   /* 盾牌隊徽：改用海報切出的真實發光隊徽圖（crest.png），非 CSS 幾何圖 */
   .m-risk-shield {
     display: block; position: absolute; right: 8px; bottom: 6px;
-    width: 106px; height: 109px; z-index: 0; pointer-events: none; opacity: .95;
+    width: 100px; height: 108px; z-index: 0; pointer-events: none; opacity: .95;
     font-size: 0; /* 隱藏 span 內的 ⚽ 文字，改用真實隊徽圖 */
-    background: url("./crest.png") center / contain no-repeat;
+    background: url("./crest.png?v=20260704-032") center / contain no-repeat;
     filter: drop-shadow(0 0 12px rgba(120, 195, 255, .5)); }
   .m-risk-shield::before, .m-risk-shield::after { content: none; display: none; }
 
